@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.text.Text?>
+<?import java.lang.Integer?>
+<?import javafx.collections.FXCollections?>
+
+<BorderPane prefHeight="700.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.evcharge.controller.CustomerDashboardController">
+    
+    <top>
+        <HBox style="-fx-background-color: #27ae60; -fx-padding: 12 20 12 20;" alignment="CENTER_LEFT" spacing="10">
+            <Text fill="WHITE" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="EV Charge Hub"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="welcomeLabel" style="-fx-text-fill: white; -fx-font-size: 13px;" text="Welcome!"/>
+            <Button text="Logout" onAction="#handleLogout" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 4; -fx-cursor: hand;"/>
+        </HBox>
+    </top>
+    
+    <left>
+        <VBox spacing="8" prefWidth="220" style="-fx-background-color: #2c3e50; -fx-padding: 20;">
+            <Text fill="WHITE" style="-fx-font-weight: bold; -fx-font-size: 13px;" text="CUSTOMER PANEL"/>
+            <Separator style="-fx-background-color: #4a6278;"/>
+            <Button fx:id="btnSearchStations" text="🔍  Search Stations" prefWidth="180" onAction="#showSearchTab" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-background-radius: 4; -fx-cursor: hand; -fx-alignment: CENTER_LEFT;"/>
+            <Button fx:id="btnMyBookings" text="📋  My Bookings" prefWidth="180" onAction="#showBookingsTab" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-background-radius: 4; -fx-cursor: hand; -fx-alignment: CENTER_LEFT;"/>
+            <Button fx:id="btnProfile" text="👤  My Profile" prefWidth="180" onAction="#showProfileTab" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-background-radius: 4; -fx-cursor: hand; -fx-alignment: CENTER_LEFT;"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Button text="Logout" prefWidth="180" onAction="#handleLogout" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 4; -fx-cursor: hand;"/>
+        </VBox>
+    </left>
+    
+    <center>
+        <StackPane>
+            
+            <!-- Panel 1: Search Stations -->
+            <VBox fx:id="searchPanel" spacing="14" style="-fx-padding: 20;" visible="true" managed="true">
+                <Text style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="🔍 Available Charging Stations"/>
+                
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <TextField fx:id="searchBar" promptText="Search by station name or location..." prefWidth="400" style="-fx-font-size: 13px; -fx-padding: 8;"/>
+                    <Button text="Search" onAction="#handleStationSearch" style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 4; -fx-cursor: hand; -fx-padding: 8 15;"/>
+                    <Button text="Clear" onAction="#handleClearSearch" style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 4; -fx-cursor: hand; -fx-padding: 8 15;"/>
+                </HBox>
+                
+                <Label fx:id="searchError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                
+                <TableView fx:id="stationTable" prefHeight="180" style="-fx-font-size: 13px;">
+                    <columns>
+                        <TableColumn fx:id="colStationName" text="Station Name" prefWidth="200"/>
+                        <TableColumn fx:id="colStationLoc" text="Location" prefWidth="180"/>
+                        <TableColumn fx:id="colAvailSlots" text="Total Slots" prefWidth="100"/>
+                        <TableColumn fx:id="colPricePerHour" text="Rate (₹/kWh)" prefWidth="120"/>
+                        <TableColumn fx:id="colOperational" text="Status" prefWidth="120"/>
+                    </columns>
+                    <placeholder><Label text="No stations found." style="-fx-text-fill: #95a5a6;"/></placeholder>
+                </TableView>
+                
+                <VBox fx:id="stationInfoCard" spacing="8" visible="false" managed="false" style="-fx-background-color: #eafaf1; -fx-border-color: #27ae60; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 15;">
+                    <HBox alignment="CENTER_LEFT" spacing="6">
+                        <Text style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="📍 Selected Station — "/>
+                        <Label fx:id="infoStationName" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #27ae60;"/>
+                    </HBox>
+                    <HBox spacing="40">
+                        <VBox spacing="3"><Label text="Location" style="-fx-font-size: 11px; -fx-text-fill: #7f8c8d;"/><Label fx:id="infoLocation" style="-fx-font-size: 13px; -fx-font-weight: bold;"/></VBox>
+                        <VBox spacing="3"><Label text="Total Slots" style="-fx-font-size: 11px; -fx-text-fill: #7f8c8d;"/><Label fx:id="infoTotalSlots" style="-fx-font-size: 13px; -fx-font-weight: bold;"/></VBox>
+                        <VBox spacing="3"><Label text="Status" style="-fx-font-size: 11px; -fx-text-fill: #7f8c8d;"/><Label fx:id="infoStatus" style="-fx-font-size: 13px; -fx-font-weight: bold;"/></VBox>
+                        <VBox spacing="3"><Label text="Rate" style="-fx-font-size: 11px; -fx-text-fill: #7f8c8d;"/><Label fx:id="infoPricePerHour" style="-fx-font-size: 13px; -fx-font-weight: bold;"/></VBox>
+                        <VBox spacing="3"><Label text="Slot Types" style="-fx-font-size: 11px; -fx-text-fill: #7f8c8d;"/><Label fx:id="infoSlotTypes" style="-fx-font-size: 12px; -fx-font-weight: bold;"/></VBox>
+                    </HBox>
+                </VBox>
+                
+                <VBox spacing="10" style="-fx-padding: 10 0 0 0;">
+                    <Text style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="⚡ Available Slots"/>
+                    <GridPane fx:id="slotsGrid" hgap="12" vgap="12"/>
+                </VBox>
+                
+                <VBox spacing="5" visible="false" managed="false" fx:id="scheduleBox" style="-fx-background-color: #f8f9fa; -fx-border-color: #dee2e6; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 10;">
+                    <Text style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="📅 Booked Times for Selected Slot"/>
+                    <TableView fx:id="slotScheduleTable" prefHeight="120" style="-fx-font-size: 12px;">
+                        <columns>
+                            <TableColumn text="Date" prefWidth="100"/>
+                            <TableColumn text="Start" prefWidth="80"/>
+                            <TableColumn text="End" prefWidth="80"/>
+                            <TableColumn text="Status" prefWidth="80"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+                
+                <TitledPane text="📅 Book a Slot" expanded="false" style="-fx-font-size: 13px;">
+                    <VBox spacing="12" style="-fx-padding: 15;">
+                        <HBox spacing="15" alignment="CENTER_LEFT">
+                            <VBox spacing="4">
+                                <Label text="Date" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+                                <DatePicker fx:id="bookingDate" prefWidth="160" onAction="#handleDateSelected"/>
+                                <Label fx:id="bookingDateError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                            </VBox>
+                            <VBox spacing="4">
+                                <Label text="Start Time" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+                                <TextField fx:id="startTimeField" promptText="e.g. 09:00" prefWidth="120" onKeyReleased="#validateStartTimeLive"/>
+                                <Label fx:id="startTimeError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                            </VBox>
+                            <VBox spacing="4">
+                                <Label text="End Time" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+                                <TextField fx:id="endTimeField" promptText="e.g. 11:00" prefWidth="120" onKeyReleased="#validateEndTimeLive"/>
+                                <Label fx:id="endTimeError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                            </VBox>
+                        </HBox>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Button text="Confirm Booking" onAction="#handleBookSlot" style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 4; -fx-cursor: hand; -fx-padding: 8 20;"/>
+                            <Label fx:id="bookingStatus" style="-fx-font-size: 12px;" visible="false" managed="false"/>
+                        </HBox>
+                    </VBox>
+                </TitledPane>
+            </VBox>
+            
+            <!-- Panel 2: My Bookings -->
+            <VBox fx:id="bookingsPanel" spacing="14" style="-fx-padding: 20;" visible="false" managed="false">
+                <Text style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="📋 My Bookings"/>
+                
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button text="🔄 Refresh" onAction="#loadMyBookings" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 4; -fx-cursor: hand; -fx-padding: 6 15;"/>
+                </HBox>
+                
+                <TableView fx:id="myBookingsTable" VBox.vgrow="ALWAYS" style="-fx-font-size: 13px;">
+                    <columns>
+                        <TableColumn fx:id="myBookingIdCol" text="ID" prefWidth="60"/>
+                        <TableColumn fx:id="myBookingStationCol" text="Station" prefWidth="180"/>
+                        <TableColumn fx:id="myBookingDateCol" text="Date" prefWidth="110"/>
+                        <TableColumn fx:id="myBookingStartCol" text="Start" prefWidth="80"/>
+                        <TableColumn fx:id="myBookingEndCol" text="End" prefWidth="80"/>
+                        <TableColumn fx:id="myBookingCostCol" text="Cost (₹)" prefWidth="100"/>
+                        <TableColumn fx:id="myBookingStatusCol" text="Status" prefWidth="100"/>
+                    </columns>
+                    <placeholder><Label text="No bookings yet." style="-fx-text-fill: #95a5a6;"/></placeholder>
+                </TableView>
+                
+                <HBox spacing="10">
+                    <Button text="❌ Cancel Selected Booking" onAction="#handleCancelBooking" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 4; -fx-cursor: hand; -fx-padding: 6 15;"/>
+                    <Label fx:id="cancelStatus" style="-fx-font-size: 12px;" visible="false" managed="false"/>
+                </HBox>
+                
+                <Separator/>
+                
+                <Text style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="⭐ Give Feedback"/>
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Label text="Select Booking:" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+                    <ComboBox fx:id="feedbackBookingCombo" prefWidth="280" promptText="Select a completed booking"/>
+                    <Label text="Rating:" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+                    <ComboBox fx:id="ratingCombo" prefWidth="100" promptText="Rating">
+                        <items>
+                            <FXCollections fx:factory="observableArrayList">
+                                <Integer fx:value="5"/> <Integer fx:value="4"/>
+                                <Integer fx:value="3"/> <Integer fx:value="2"/>
+                                <Integer fx:value="1"/>
+                            </FXCollections>
+                        </items>
+                    </ComboBox>
+                </HBox>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Message:" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+                    <TextField fx:id="feedbackMessageField" promptText="Share your experience..." prefWidth="450"/>
+                    <Button text="Submit Feedback" onAction="#handleSubmitFeedback" style="-fx-background-color: #8e44ad; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 4; -fx-cursor: hand; -fx-padding: 6 15;"/>
+                </HBox>
+                <Label fx:id="feedbackStatus" style="-fx-font-size: 12px;" visible="false" managed="false"/>
+            </VBox>
+            
+            <!-- Panel 3: My Profile -->
+            <ScrollPane fx:id="profilePanel" fitToWidth="true" style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;" visible="false" managed="false">
+                <VBox spacing="14" style="-fx-padding: 20;">
+                    <Text style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="👤 My Profile"/>
+                    
+                    <VBox spacing="8" maxWidth="450" style="-fx-background-color: white; -fx-border-color: #dde; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 20;">
+                        <Text style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="Personal Information"/>
+                        <Separator/>
+                        <Label text="Customer ID" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+                        <TextField fx:id="profileCustId" editable="false" style="-fx-font-size: 13px; -fx-background-color: #f5f5f5;"/>
+                        <Label text="Full Name" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 0 0 0;"/>
+                        <TextField fx:id="profileName" promptText="Enter your full name" onKeyReleased="#validateProfileNameLive" style="-fx-font-size: 13px;"/>
+                        <Label fx:id="profileNameError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                        <Label text="Email Address" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 0 0 0;"/>
+                        <TextField fx:id="profileEmail" editable="false" style="-fx-font-size: 13px; -fx-background-color: #f5f5f5;"/>
+                        <Label text="Registration Date" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 0 0 0;"/>
+                        <TextField fx:id="profileRegDate" editable="false" style="-fx-font-size: 13px; -fx-background-color: #f5f5f5;"/>
+                    </VBox>
+                    
+                    <VBox spacing="8" maxWidth="450" style="-fx-background-color: white; -fx-border-color: #dde; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 20;">
+                        <Text style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="Vehicle Information"/>
+                        <Separator/>
+                        <Label text="Vehicle Type" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+                        <TextField fx:id="profileVehicleType" promptText="e.g. Tata Nexon EV" onKeyReleased="#validateProfileVehicleTypeLive" style="-fx-font-size: 13px;"/>
+                        <Label fx:id="profileVehicleTypeError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                        <Label text="Vehicle Number" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 0 0 0;"/>
+                        <TextField fx:id="profileVehicleNum" promptText="e.g. MH-12-AB-1234" onKeyReleased="#validateProfileVehicleNumLive" style="-fx-font-size: 13px;"/>
+                        <Label fx:id="profileVehicleNumError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                        <Label text="Driving License" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 0 0 0;"/>
+                        <TextField fx:id="profileLicense" promptText="e.g. MN587989" onKeyReleased="#validateProfileLicenseLive" style="-fx-font-size: 13px;"/>
+                        <Label fx:id="profileLicenseError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                        <HBox spacing="10" style="-fx-padding: 8 0 0 0;">
+                            <Button text="💾 Save Profile" onAction="#handleSaveProfile" style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                            <Label fx:id="profileStatus" style="-fx-font-size: 12px;" visible="false" managed="false"/>
+                        </HBox>
+                    </VBox>
+                    
+                    <VBox spacing="8" maxWidth="450" style="-fx-background-color: white; -fx-border-color: #dde; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 20;">
+                        <Text style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="Change Password"/>
+                        <Separator/>
+                        <Label text="Current Password" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+                        <PasswordField fx:id="currentPasswordField" promptText="Enter current password" onKeyReleased="#validateCurrentPasswordLive" style="-fx-font-size: 13px;"/>
+                        <Label fx:id="currentPasswordError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                        <Label text="New Password" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 0 0 0;"/>
+                        <PasswordField fx:id="newPasswordField" promptText="Min. 6 chars, 1 letter and 1 number" onKeyReleased="#validateNewPasswordLive" style="-fx-font-size: 13px;"/>
+                        <Label fx:id="newPasswordError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                        <Label text="Confirm New Password" style="-fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 8 0 0 0;"/>
+                        <PasswordField fx:id="confirmNewPasswordField" promptText="Re-enter new password" onKeyReleased="#validateConfirmNewPasswordLive" style="-fx-font-size: 13px;"/>
+                        <Label fx:id="confirmNewPasswordError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+                        <HBox spacing="10" style="-fx-padding: 8 0 0 0;">
+                            <Button text="🔒 Update Password" onAction="#handleChangePassword" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                            <Label fx:id="passwordChangeStatus" style="-fx-font-size: 12px;" visible="false" managed="false"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+            </ScrollPane>
+        </StackPane>
+    </center>
+</BorderPane>

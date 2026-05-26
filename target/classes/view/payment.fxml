@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.text.Text?>
+
+<ScrollPane fitToWidth="true" 
+            xmlns="http://javafx.com/javafx/8" 
+            xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="com.evcharge.controller.PaymentController"
+            style="-fx-background-color: #f4f4f4; -fx-background: #f4f4f4;" 
+            prefWidth="580" prefHeight="680">
+    <fx:define>
+        <ToggleGroup fx:id="payGroup"/>
+    </fx:define>
+    <VBox spacing="14" style="-fx-padding: 0 0 20 0;">
+        <HBox style="-fx-background-color: #27ae60; -fx-padding: 12 20 12 20;" alignment="CENTER_LEFT" spacing="10">
+            <Text fill="WHITE" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="EV Charge Hub — Payment"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="← Back" onAction="#handleBack" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-border-color: white; -fx-border-radius: 4; -fx-background-radius: 4; -fx-cursor: hand;"/>
+        </HBox>
+        <VBox spacing="14" style="-fx-padding: 0 24 0 24;">
+            <!-- Booking Summary -->
+            <VBox spacing="10" style="-fx-background-color: white; -fx-border-color: #dde; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 18;">
+                <Text style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="Booking Summary"/>
+                <Separator/>
+                <GridPane hgap="12" vgap="8">
+                    <Label text="Station:" style="-fx-font-weight: bold; -fx-font-size: 13px;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <Label fx:id="summaryStation" text="—" style="-fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                    <Label text="Location:" style="-fx-font-weight: bold; -fx-font-size: 13px;" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <Label fx:id="summaryLocation" text="—" style="-fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    <Label text="Date:" style="-fx-font-weight: bold; -fx-font-size: 13px;" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                    <Label fx:id="summaryDate" text="—" style="-fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                    <Label text="Time:" style="-fx-font-weight: bold; -fx-font-size: 13px;" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                    <Label fx:id="summaryTime" text="—" style="-fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                    <Label text="Duration:" style="-fx-font-weight: bold; -fx-font-size: 13px;" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                    <Label fx:id="summaryDuration" text="—" style="-fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                    <Label text="Rate:" style="-fx-font-weight: bold; -fx-font-size: 13px;" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                    <Label fx:id="summaryPricePerHour" text="—" style="-fx-font-size: 13px;" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                </GridPane>
+            </VBox>
+            <!-- Coupon -->
+            <VBox spacing="8" style="-fx-background-color: white; -fx-border-color: #dde; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 18;">
+                <Text style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="Apply Coupon (Optional)"/>
+                <Separator/>
+                <HBox spacing="10">
+                    <TextField fx:id="couponField" promptText="Enter coupon code" prefWidth="240" onKeyReleased="#validateCouponLive" style="-fx-font-size: 13px;"/>
+                    <Button text="Apply" onAction="#handleApplyCoupon" style="-fx-background-color: #8e44ad; -fx-text-fill: white; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                    <Button text="Remove" onAction="#handleRemoveCoupon" style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-background-radius: 4; -fx-cursor: hand;"/>
+                </HBox>
+                <Label fx:id="couponStatus" style="-fx-font-size: 12px;" visible="false" managed="false"/>
+            </VBox>
+            <!-- Amount Breakdown -->
+            <VBox spacing="8" style="-fx-background-color: white; -fx-border-color: #dde; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 18;">
+                <Text style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="Amount Breakdown"/>
+                <Separator/>
+                <HBox><Label text="Subtotal:" style="-fx-font-size: 13px;"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="amtSubtotal" text="₹0" style="-fx-font-size: 13px;"/></HBox>
+                <HBox><Label text="Discount:" style="-fx-font-size: 13px; -fx-text-fill: #27ae60;"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="amtDiscount" text="- ₹0" style="-fx-font-size: 13px; -fx-text-fill: #27ae60;"/></HBox>
+                <Separator/>
+                <HBox><Label text="Total Payable:" style="-fx-font-size: 15px; -fx-font-weight: bold;"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="amtTotal" text="₹0" style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #27ae60;"/></HBox>
+            </VBox>
+            <!-- Payment Method (Cash only) -->
+            <VBox spacing="10" style="-fx-background-color: white; -fx-border-color: #dde; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 18;">
+                <Text style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-fill: #2c3e50;" text="Payment Method"/>
+                <Separator/>
+                <HBox spacing="30">
+                    <RadioButton fx:id="rbCash" text="💵  Cash" toggleGroup="$payGroup" selected="true" style="-fx-font-size: 14px;"/>
+                </HBox>
+                <Label fx:id="payMethodError" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;" visible="false" managed="false"/>
+            </VBox>
+            <!-- Status & Pay Button -->
+            <Label fx:id="paymentStatusLabel" style="-fx-font-size: 12px; -fx-background-radius: 4; -fx-padding: 8 12 8 12;" visible="false" managed="false" wrapText="true"/>
+            <Button fx:id="payBtn" text="💳  Pay Now" onAction="#handlePayNow" prefWidth="500" style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand; -fx-padding: 12;"/>
+        </VBox>
+    </VBox>
+</ScrollPane>
